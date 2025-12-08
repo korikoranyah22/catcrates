@@ -12,9 +12,10 @@ interface MarkdownViewerProps {
   title: string;
   message: string;
   content: string;
+  fileType: 'markdown' | 'yaml' | 'text' | null;
 }
 
-function MarkdownViewer({ state, title, message, content }: MarkdownViewerProps) {
+function MarkdownViewer({ state, title, message, content, fileType }: MarkdownViewerProps) {
   if (state !== 'content') {
     return (
       <div className={styles.empty}>
@@ -25,14 +26,21 @@ function MarkdownViewer({ state, title, message, content }: MarkdownViewerProps)
     );
   }
 
+  const language = fileType === 'yaml' ? 'yaml' : 'text';
+  const badgeLabel = fileType === 'markdown' ? 'Markdown' : fileType?.toUpperCase() ?? 'FILE';
+  const renderedContent =
+    fileType === 'markdown' ? content : `\n\n\
+\`\`\`${language}\n${content}\n\`\`\``;
+
   return (
     <article className={styles.markdownContainer}>
+      <div className={styles.fileBadge}>{badgeLabel}</div>
       <ReactMarkdown
         className={styles.markdown}
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex, [rehypeHighlight, { detect: true }]]}
       >
-        {content}
+        {renderedContent}
       </ReactMarkdown>
     </article>
   );

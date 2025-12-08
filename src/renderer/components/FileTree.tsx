@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FileNode } from '../../shared/types/fileTree.js';
+import { getFileTypeFromPath } from '../utils/fileTypes.js';
 import styles from './FileTree.module.css';
 
 interface FileTreeProps {
@@ -11,7 +12,7 @@ interface FileTreeProps {
 function FileTree({ node, onSelectFile, selectedPath }: FileTreeProps) {
   const [expanded, setExpanded] = useState(true);
   const isDirectory = node.type === 'directory';
-  const isMarkdown = !isDirectory && node.name.toLowerCase().endsWith('.md');
+  const fileType = isDirectory ? null : getFileTypeFromPath(node.name);
   const isSelected = selectedPath === node.path;
 
   const handleClick = () => {
@@ -21,6 +22,8 @@ function FileTree({ node, onSelectFile, selectedPath }: FileTreeProps) {
       onSelectFile(node.path);
     }
   };
+
+  const icon = isDirectory ? '📁' : fileType === 'markdown' ? '📦' : fileType === 'yaml' ? '📜' : '📄';
 
   return (
     <div className={styles.node}>
@@ -33,7 +36,7 @@ function FileTree({ node, onSelectFile, selectedPath }: FileTreeProps) {
           if (event.key === 'Enter') handleClick();
         }}
       >
-        <span className={styles.icon}>{isDirectory ? '📁' : isMarkdown ? '📦' : '📄'}</span>
+        <span className={styles.icon}>{icon}</span>
         <span className={styles.name}>{node.name}</span>
       </div>
       {isDirectory && expanded && node.children && node.children.length > 0 && (

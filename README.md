@@ -1,6 +1,7 @@
 # CatCrates
 
 CatCrates es un visor de escritorio para navegar carpetas locales y leer archivos Markdown con un estilo dark kawaii inspirado en VSCode/Discord.
+Ahora incluye selector de tema (Dark Lunar, Rose Milk y Midnight Neko) y soporte de lectura para `.md`, `.txt` y `.yaml`.
 
 ## Stack
 - Electron + preload seguro con `contextBridge`.
@@ -31,9 +32,9 @@ CatCrates es un visor de escritorio para navegar carpetas locales y leer archivo
    ```
 
 ### Flujo de uso dentro de la app
-1. En la TopBar, pulsa **“Abrir carpeta”** para elegir un directorio local.
-2. Navega el árbol de la izquierda; los archivos `.md` tienen icono 📦.
-3. Haz clic en un `.md` para ver su contenido con formato tipo canvas (código, tablas y matemáticas).
+1. En la TopBar, pulsa **“Abrir carpeta”** para elegir un directorio local y selecciona tu tema favorito.
+2. Navega el árbol de la izquierda; los archivos soportados (`.md`, `.txt`, `.yaml`) muestran iconos diferenciados.
+3. Haz clic en un archivo para ver su contenido con formato tipo canvas (código, tablas y matemáticas para Markdown, bloque de código para texto plano y YAML).
 4. Si no has seleccionado una carpeta aún, verás un estado vacío con un mensaje guía.
 
 ## Scripts
