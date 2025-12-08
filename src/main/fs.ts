@@ -2,6 +2,17 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { FileNode } from '../shared/types/fileTree.js';
 
+const imageMimeTypes: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.bmp': 'image/bmp',
+  '.svg': 'image/svg+xml',
+  '.avif': 'image/avif',
+};
+
 async function walkDirectory(currentPath: string): Promise<FileNode> {
   const stats = await fs.stat(currentPath);
   const node: FileNode = {
@@ -32,4 +43,12 @@ export async function readDirectoryTree(rootPath: string): Promise<FileNode[]> {
 
 export async function readFileContent(filePath: string): Promise<string> {
   return fs.readFile(filePath, 'utf-8');
+}
+
+export async function readImageAsDataUrl(filePath: string): Promise<string> {
+  const buffer = await fs.readFile(filePath);
+  const extension = path.extname(filePath).toLowerCase();
+  const mimeType = imageMimeTypes[extension] ?? 'application/octet-stream';
+  const base64 = buffer.toString('base64');
+  return `data:${mimeType};base64,${base64}`;
 }
