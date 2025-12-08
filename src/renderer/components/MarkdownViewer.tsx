@@ -5,6 +5,7 @@ import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
 import 'katex/dist/katex.min.css';
 import 'highlight.js/styles/github-dark-dimmed.css';
+import type { SupportedFileType } from '../utils/fileTypes.js';
 import styles from './MarkdownViewer.module.css';
 
 interface MarkdownViewerProps {
@@ -12,7 +13,7 @@ interface MarkdownViewerProps {
   title: string;
   message: string;
   content: string;
-  fileType: 'markdown' | 'yaml' | 'text' | null;
+  fileType: SupportedFileType | null;
 }
 
 function MarkdownViewer({ state, title, message, content, fileType }: MarkdownViewerProps) {
@@ -26,7 +27,18 @@ function MarkdownViewer({ state, title, message, content, fileType }: MarkdownVi
     );
   }
 
-  const language = fileType === 'yaml' ? 'yaml' : 'text';
+  const language = (() => {
+    switch (fileType) {
+      case 'yaml':
+        return 'yaml';
+      case 'json':
+        return 'json';
+      case 'python':
+        return 'python';
+      default:
+        return 'text';
+    }
+  })();
   const badgeLabel = fileType === 'markdown' ? 'Markdown' : fileType?.toUpperCase() ?? 'FILE';
   const renderedContent =
     fileType === 'markdown' ? content : `\n\n\

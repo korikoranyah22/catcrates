@@ -115,6 +115,7 @@
   border-radius: 12px;
   overflow: auto;
   border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .markdown pre code {
@@ -122,6 +123,30 @@
   padding: 0;
   border-radius: 0;
   font-size: 14px;
+  color: inherit;
+}
+
+.markdown :global(.hljs) {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.markdown :global(.hljs-comment) {
+  color: var(--text-muted);
+}
+
+.markdown :global(.hljs-keyword),
+.markdown :global(.hljs-selector-tag),
+.markdown :global(.hljs-title) {
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+.markdown :global(.hljs-attr),
+.markdown :global(.hljs-attribute),
+.markdown :global(.hljs-string),
+.markdown :global(.hljs-number) {
+  color: var(--accent-1);
 }
 
 .markdown a {

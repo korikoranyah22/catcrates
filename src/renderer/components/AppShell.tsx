@@ -49,7 +49,7 @@ function AppShell() {
     setFileContent('');
     setFileType(null);
     setViewerState('info');
-    setMessage('Elegí un archivo .md, .txt o .yaml para leerlo en modo Canvas.');
+    setMessage('Elegí un archivo .md, .txt, .yaml, .json o .py para leerlo en modo Canvas.');
   }, []);
 
   const handleSelectFile = useCallback(
@@ -59,7 +59,7 @@ function AppShell() {
         setFileContent('');
         setFileType(null);
         setViewerState('error');
-        setMessage('Esta versión soporta .md, .txt y .yaml. Elegí uno de esos formatos.');
+        setMessage('Esta versión soporta .md, .txt, .yaml, .json y .py. Elegí uno de esos formatos.');
         if (isMobile) setSidebarOpen(false);
         return;
       }
