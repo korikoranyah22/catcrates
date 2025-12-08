@@ -23,7 +23,17 @@ function FileTree({ node, onSelectFile, selectedPath }: FileTreeProps) {
     }
   };
 
-  const icon = isDirectory ? '📁' : fileType === 'markdown' ? '📦' : fileType === 'yaml' ? '📜' : '📄';
+  const icon = isDirectory
+    ? '📁'
+    : fileType === 'markdown'
+      ? '📦'
+      : fileType === 'yaml'
+        ? '📜'
+        : fileType === 'json'
+          ? '🧩'
+          : fileType === 'python'
+            ? '🐍'
+            : '📄';
 
   return (
     <div className={styles.node}>

@@ -1,8 +1,10 @@
-export type SupportedFileType = 'markdown' | 'yaml' | 'text';
+export type SupportedFileType = 'markdown' | 'yaml' | 'json' | 'python' | 'text';
 
 const extensionMap: Record<SupportedFileType, string[]> = {
   markdown: ['.md', '.markdown'],
   yaml: ['.yml', '.yaml'],
+  json: ['.json'],
+  python: ['.py'],
   text: ['.txt'],
 };
 
