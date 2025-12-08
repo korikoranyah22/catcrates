@@ -34,9 +34,12 @@ function MarkdownViewer({
   onExitImageViewer,
 }: MarkdownViewerProps) {
   const toFileUrl = (filePath: string) => {
+    if (filePath.startsWith('file://')) return filePath;
+
     const normalizedPath = filePath.replace(/\\/g, '/');
-    const absolutePath = normalizedPath.startsWith('/') ? normalizedPath : `/${normalizedPath}`;
-    return `file://${encodeURI(absolutePath)}`;
+    const hasLeadingSlash = normalizedPath.startsWith('/') || normalizedPath.startsWith('//');
+    const absolutePath = hasLeadingSlash ? normalizedPath : `/${normalizedPath}`;
+    return new URL(`file://${absolutePath}`).href;
   };
 
   if (state === 'gallery') {
