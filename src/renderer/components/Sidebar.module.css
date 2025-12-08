@@ -1,0 +1,32 @@
+.sidebar {
+  background: var(--surface-1);
+  border-right: 1px solid var(--border-subtle);
+  height: calc(100vh - 64px);
+  overflow: auto;
+  padding: 16px 12px 18px;
+}
+
+.sidebarHeader {
+  padding: 4px 8px 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sidebarTitle {
+  font-weight: 700;
+}
+
+.treeContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 4px 8px;
+}
+
+.empty {
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 12px;
+}
