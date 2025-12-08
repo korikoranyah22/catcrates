@@ -20,7 +20,6 @@ interface MarkdownViewerProps {
   onSelectImage?: (index: number) => void;
   onNavigateImage?: (direction: 1 | -1) => void;
   onExitImageViewer?: () => void;
-  onLogMessage?: (message: string) => void;
 }
 
 function MarkdownViewer({
@@ -34,7 +33,6 @@ function MarkdownViewer({
   onSelectImage,
   onNavigateImage,
   onExitImageViewer,
-  onLogMessage,
 }: MarkdownViewerProps) {
   const [imageSources, setImageSources] = useState<Record<string, string>>({});
 
@@ -57,46 +55,28 @@ function MarkdownViewer({
       try {
         const dataUrl = await window.catcrates.readImageDataUrl(image.path);
         setImageSources((previous) => ({ ...previous, [image.path]: dataUrl }));
-        onLogMessage?.(
-          `🔁 Intento alternativo: se leyó el archivo de "${image.name}" directamente y se generó un data URL.`
-        );
       } catch (error) {
-        const detail = error instanceof Error ? error.message : String(error);
-        onLogMessage?.(
-          `❌ No se pudo leer directamente la imagen "${image.name}" (${image.path}). Detalle: ${detail}`
-        );
+        console.error('No se pudo leer la imagen directamente:', error);
       }
     },
-    [onLogMessage]
-  );
-
-  const handleImageLoad = useCallback(
-    (image: { name: string; path: string }, event: React.SyntheticEvent<HTMLImageElement, Event>) => {
-      const resolvedSrc = event.currentTarget.src;
-      onLogMessage?.(`✅ Imagen cargada: "${image.name}" desde ${resolvedSrc}. Ruta original: ${image.path}`);
-    },
-    [onLogMessage]
+    []
   );
 
   const handleImageError = useCallback(
     (image: { name: string; path: string }, event: React.SyntheticEvent<HTMLImageElement, Event>) => {
-      const resolvedSrc = event.currentTarget.src;
       const detail = (event.nativeEvent as ErrorEvent).message || 'Error desconocido al cargar la imagen.';
 
       if (imageSources[image.path]) {
-        onLogMessage?.(
-          `❌ El data URL de respaldo también falló para "${image.name}" (${image.path}). Detalle: ${detail}`
-        );
+        console.error(`El data URL de respaldo falló para "${image.name}" (${image.path}). Detalle: ${detail}`);
         return;
       }
 
-      onLogMessage?.(
-        `⚠️ No se pudo cargar "${image.name}" (${image.path}) desde ${resolvedSrc}. ` +
-          'Posible restricción de permisos. Probando lectura directa del archivo...'
+      console.warn(
+        `No se pudo cargar "${image.name}" (${image.path}). Posible restricción de permisos. Detalle: ${detail}`
       );
       void loadFallbackImage(image);
     },
-    [imageSources, loadFallbackImage, onLogMessage]
+    [imageSources, loadFallbackImage]
   );
 
   if (state === 'gallery') {
@@ -119,7 +99,6 @@ function MarkdownViewer({
                   <img
                     src={resolveSrc(image.path)}
                     alt={image.name}
-                    onLoad={(event) => handleImageLoad(image, event)}
                     onError={(event) => handleImageError(image, event)}
                   />
                 </div>
@@ -143,7 +122,6 @@ function MarkdownViewer({
             className={styles.fullImage}
             src={resolveSrc(currentImage.path)}
             alt={currentImage.name}
-            onLoad={(event) => handleImageLoad(currentImage, event)}
             onError={(event) => handleImageError(currentImage, event)}
           />
           <button
