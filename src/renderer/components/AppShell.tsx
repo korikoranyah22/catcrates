@@ -27,6 +27,7 @@ function AppShell() {
   const [forceMobileView, setForceMobileView] = useState(false);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
+  const [logs, setLogs] = useState<string[]>([]);
 
   const isMobileViewport = viewportWidth < 880;
   const isMobile = isMobileViewport || forceMobileView;
@@ -49,6 +50,14 @@ function AppShell() {
   const handleToggleMobileView = useCallback(() => {
     setForceMobileView((prev) => !prev);
   }, []);
+
+  const appendLog = useCallback((message: string) => {
+    const timestamp = new Date().toLocaleTimeString();
+    const entry = `[${timestamp}] ${message}`;
+    setLogs((previous) => [entry, ...previous].slice(0, 80));
+  }, []);
+
+  const handleClearLogs = useCallback(() => setLogs([]), []);
 
   const findNodeByPath = useCallback((nodes: FileNode[], targetPath: string): FileNode | null => {
     for (const node of nodes) {
@@ -78,6 +87,7 @@ function AppShell() {
     setRootPath(folder);
     const treeNodes = await window.catcrates.readDirTree(folder);
     setTree(treeNodes);
+    appendLog(`Carpeta raíz seleccionada: ${folder}`);
     setSelectedPath(null);
     setFileContent('');
     setGalleryImages([]);
@@ -85,7 +95,7 @@ function AppShell() {
     setFileType(null);
     setViewerState('info');
     setMessage('Elegí un archivo .md, .txt, .yaml, .json o .py para leerlo en modo Canvas.');
-  }, []);
+  }, [appendLog]);
 
   const handleSelectNode = useCallback(
     async (selectedPath: string, type: FileNode['type']) => {
@@ -102,6 +112,11 @@ function AppShell() {
           images.length > 0
             ? 'Elegí una imagen para verla en tamaño completo.'
             : 'Esta carpeta no tiene imágenes para mostrar.'
+        );
+        appendLog(
+          images.length > 0
+            ? `Se seleccionó la carpeta "${selectedPath}" con ${images.length} imagen(es).`
+            : `Se seleccionó la carpeta "${selectedPath}" pero no se detectaron imágenes.`
         );
         if (isMobile) setSidebarOpen(false);
         return;
@@ -134,18 +149,29 @@ function AppShell() {
         if (isMobile) setSidebarOpen(false);
       }
     },
-    [collectImagesForPath, isMobile]
+    [appendLog, collectImagesForPath, isMobile]
   );
 
-  const handleSelectImage = useCallback((index: number) => {
-    setActiveImageIndex(index);
-    setViewerState('image');
-  }, []);
+  const handleSelectImage = useCallback(
+    (index: number) => {
+      setActiveImageIndex(index);
+      setViewerState('image');
+      const image = galleryImages[index];
+      if (image) {
+        appendLog(`Se abrió la imagen "${image.name}" para ver en tamaño completo. Ruta: ${image.path}`);
+      }
+    },
+    [appendLog, galleryImages]
+  );
 
   const handleExitImageViewer = useCallback(() => {
+    if (activeImageIndex !== null && galleryImages[activeImageIndex]) {
+      const currentImage = galleryImages[activeImageIndex];
+      appendLog(`Se cerró el visor de la imagen "${currentImage.name}" (${currentImage.path}).`);
+    }
     setActiveImageIndex(null);
     setViewerState(galleryImages.length > 0 ? 'gallery' : 'info');
-  }, [galleryImages.length]);
+  }, [activeImageIndex, appendLog, galleryImages]);
 
   const handleNavigateImage = useCallback(
     (direction: 1 | -1) => {
@@ -153,10 +179,17 @@ function AppShell() {
         if (prev === null) return prev;
         const total = galleryImages.length;
         if (total === 0) return prev;
-        return (prev + direction + total) % total;
+        const nextIndex = (prev + direction + total) % total;
+        const nextImage = galleryImages[nextIndex];
+        if (nextImage) {
+          appendLog(
+            `${direction === 1 ? 'Siguiente' : 'Anterior'} imagen seleccionada: "${nextImage.name}" (${nextImage.path}).`
+          );
+        }
+        return nextIndex;
       });
     },
-    [galleryImages]
+    [appendLog, galleryImages]
   );
 
   useEffect(() => {
@@ -268,7 +301,32 @@ function AppShell() {
               onSelectImage={handleSelectImage}
               onNavigateImage={handleNavigateImage}
               onExitImageViewer={handleExitImageViewer}
+              onLogMessage={appendLog}
             />
+            <div className={styles.logPanel}>
+              <div className={styles.logHeader}>
+                <div>
+                  <strong>Logs de imágenes</strong>
+                  <p className={styles.logHint}>Rutas resueltas y errores de carga aparecen aquí.</p>
+                </div>
+                <button className={styles.logClearButton} type="button" onClick={handleClearLogs}>
+                  Limpiar
+                </button>
+              </div>
+              <div className={styles.logBody}>
+                {logs.length === 0 ? (
+                  <p className={styles.logEmpty}>Todavía no hay eventos registrados.</p>
+                ) : (
+                  <ul className={styles.logList}>
+                    {logs.map((entry, index) => (
+                      <li key={index} className={styles.logEntry}>
+                        {entry}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
           </div>
         </main>
       </div>
