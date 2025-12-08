@@ -22,8 +22,10 @@ function AppShell() {
   const [isResizingSidebar, setIsResizingSidebar] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+  const [forceMobileView, setForceMobileView] = useState(false);
 
-  const isMobile = viewportWidth < 880;
+  const isMobileViewport = viewportWidth < 880;
+  const isMobile = isMobileViewport || forceMobileView;
 
   useEffect(() => {
     applyTheme(themeId);
@@ -38,6 +40,10 @@ function AppShell() {
   useEffect(() => {
     setSidebarOpen(!isMobile);
   }, [isMobile]);
+
+  const handleToggleMobileView = useCallback(() => {
+    setForceMobileView((prev) => !prev);
+  }, []);
 
   const handleOpenFolder = useCallback(async () => {
     const folder = await window.catcrates.openFolder();
@@ -127,6 +133,8 @@ function AppShell() {
         onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
         isSidebarOpen={sidebarOpen}
         isMobile={isMobile}
+        isMobileViewport={isMobileViewport}
+        onToggleMobileView={handleToggleMobileView}
       />
       <div
         className={`${styles.body} ${isMobile ? styles.bodyMobile : ''}`}

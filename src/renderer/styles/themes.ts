@@ -1,4 +1,4 @@
-export type ThemeId = 'darkLunar' | 'roseMilk' | 'midnightNeko';
+export type ThemeId = 'darkLunar' | 'roseMilk' | 'midnightNeko' | 'marshmallowKitty' | 'paperCrane' | 'starfallNeko';
 
 export type ThemeTokens = Record<`--${string}`, string>;
 
@@ -49,6 +49,54 @@ export const themes: Record<ThemeId, { label: string; emoji: string; tokens: The
       '--text-primary': '#e7ebff',
       '--text-bright': '#ffffff',
       '--text-muted': '#a6b5d6',
+    },
+  },
+  marshmallowKitty: {
+    label: 'Marshmallow Kitty',
+    emoji: '🍡',
+    tokens: {
+      '--surface-0': '#ffeefb',
+      '--surface-1': '#ffe0f5',
+      '--surface-2': '#ffd1ef',
+      '--border-subtle': 'rgba(228, 96, 163, 0.32)',
+      '--accent-1': '#f46aac',
+      '--accent-2': '#ff9fd7',
+      '--accent-ghost': 'rgba(244, 106, 172, 0.2)',
+      '--text-primary': '#361231',
+      '--text-bright': '#250c22',
+      '--text-muted': '#7c4c73',
+    },
+  },
+  paperCrane: {
+    label: 'Paper Crane',
+    emoji: '🪁',
+    tokens: {
+      '--surface-0': '#f5eddc',
+      '--surface-1': '#ebdfc4',
+      '--surface-2': '#dfd1b3',
+      '--border-subtle': 'rgba(120, 82, 52, 0.32)',
+      '--accent-1': '#b25b3b',
+      '--accent-2': '#7f4b2f',
+      '--accent-ghost': 'rgba(178, 91, 59, 0.16)',
+      '--text-primary': '#2f261b',
+      '--text-bright': '#201810',
+      '--text-muted': '#6c5944',
+    },
+  },
+  starfallNeko: {
+    label: 'Starfall Neko',
+    emoji: '🌌',
+    tokens: {
+      '--surface-0': '#040714',
+      '--surface-1': '#0a0f1f',
+      '--surface-2': '#111a2f',
+      '--border-subtle': 'rgba(156, 182, 255, 0.12)',
+      '--accent-1': '#9ed2ff',
+      '--accent-2': '#c28dff',
+      '--accent-ghost': 'rgba(156, 182, 255, 0.12)',
+      '--text-primary': '#d7e1ff',
+      '--text-bright': '#ffffff',
+      '--text-muted': '#8ca2c7',
     },
   },
 };

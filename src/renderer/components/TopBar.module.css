@@ -37,7 +37,9 @@
 .controls {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .secondaryButton {
@@ -54,6 +56,24 @@
 .secondaryButton:hover {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.08);
+}
+
+.mobileToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.mobileToggleActive {
+  border-color: var(--accent-1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.02);
+  background: var(--accent-ghost);
+}
+
+.mobileToggle:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .themePicker {
