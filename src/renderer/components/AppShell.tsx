@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import Sidebar from './Sidebar.js';
 import TopBar from './TopBar.js';
 import MarkdownViewer from './MarkdownViewer.js';
@@ -18,10 +18,26 @@ function AppShell() {
   const [viewerState, setViewerState] = useState<ViewerState>('empty');
   const [message, setMessage] = useState('Seleccioná una carpeta para explorar tus Cajas Negras.');
   const [themeId, setThemeId] = useState<ThemeId>('darkLunar');
+  const [sidebarWidth, setSidebarWidth] = useState(260);
+  const [isResizingSidebar, setIsResizingSidebar] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+
+  const isMobile = viewportWidth < 880;
 
   useEffect(() => {
     applyTheme(themeId);
   }, [themeId]);
+
+  useEffect(() => {
+    const handleResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    setSidebarOpen(!isMobile);
+  }, [isMobile]);
 
   const handleOpenFolder = useCallback(async () => {
     const folder = await window.catcrates.openFolder();
@@ -44,6 +60,7 @@ function AppShell() {
         setFileType(null);
         setViewerState('error');
         setMessage('Esta versión soporta .md, .txt y .yaml. Elegí uno de esos formatos.');
+        if (isMobile) setSidebarOpen(false);
         return;
       }
 
@@ -60,9 +77,11 @@ function AppShell() {
         setFileType(null);
         setViewerState('error');
         setMessage('No pudimos leer este archivo. ¿Tiene permisos?');
+      } finally {
+        if (isMobile) setSidebarOpen(false);
       }
     },
-    []
+    [isMobile]
   );
 
   const heading = useMemo(() => {
@@ -70,6 +89,32 @@ function AppShell() {
     if (viewerState === 'content') return selectedFile ? selectedFile.split(/[\\/]/).pop() ?? 'Archivo' : 'Archivo';
     return 'Hola, viajera estelar';
   }, [viewerState, selectedFile]);
+
+  useEffect(() => {
+    if (!isResizingSidebar) return;
+
+    const handlePointerMove = (event: MouseEvent) => {
+      const minWidth = 200;
+      const maxWidth = Math.max(minWidth, viewportWidth - 320);
+      const nextWidth = Math.min(Math.max(event.clientX, minWidth), maxWidth);
+      setSidebarWidth(nextWidth);
+    };
+
+    const stopResizing = () => setIsResizingSidebar(false);
+
+    window.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', stopResizing);
+
+    return () => {
+      window.removeEventListener('mousemove', handlePointerMove);
+      window.removeEventListener('mouseup', stopResizing);
+    };
+  }, [isResizingSidebar, viewportWidth]);
+
+  const handleStartResize = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsResizingSidebar(true);
+  }, []);
 
   return (
     <div className={styles.appShell}>
@@ -79,14 +124,40 @@ function AppShell() {
         themeId={themeId}
         themeOptions={themeOptions}
         onThemeChange={setThemeId}
+        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+        isSidebarOpen={sidebarOpen}
+        isMobile={isMobile}
       />
-      <div className={styles.body}>
-        <Sidebar
-          fileTree={tree}
-          onSelectFile={handleSelectFile}
-          selectedPath={selectedFile}
-          emptyLabel={rootPath ? 'Esta carpeta está vacía' : 'Abrí una carpeta para explorar'}
-        />
+      <div
+        className={`${styles.body} ${isMobile ? styles.bodyMobile : ''}`}
+        style={!isMobile ? { gridTemplateColumns: `${sidebarWidth}px 6px 1fr` } : undefined}
+      >
+        <div
+          className={`${styles.sidebarWrapper} ${isMobile ? styles.sidebarWrapperMobile : ''} ${
+            sidebarOpen ? styles.sidebarVisible : ''
+          }`}
+          style={!isMobile ? { width: sidebarWidth } : undefined}
+        >
+          <Sidebar
+            fileTree={tree}
+            onSelectFile={handleSelectFile}
+            selectedPath={selectedFile}
+            emptyLabel={rootPath ? 'Esta carpeta está vacía' : 'Abrí una carpeta para explorar'}
+            className={isMobile ? styles.floatingSidebar : ''}
+          />
+        </div>
+        {!isMobile && (
+          <div
+            className={`${styles.resizer} ${isResizingSidebar ? styles.resizing : ''}`}
+            onMouseDown={handleStartResize}
+            role="separator"
+            aria-label="Redimensionar panel lateral"
+            aria-valuemin={200}
+            aria-valuemax={Math.max(200, viewportWidth - 320)}
+            aria-valuenow={sidebarWidth}
+            aria-orientation="vertical"
+          />
+        )}
         <main className={styles.viewerArea}>
           <div className={styles.viewerInner}>
             <MarkdownViewer
@@ -99,6 +170,7 @@ function AppShell() {
           </div>
         </main>
       </div>
+      {isMobile && sidebarOpen && <button className={styles.backdrop} type="button" onClick={() => setSidebarOpen(false)} />}
     </div>
   );
 }

@@ -7,12 +7,13 @@ interface SidebarProps {
   onSelectFile: (path: string) => void;
   selectedPath: string | null;
   emptyLabel?: string;
+  className?: string;
 }
 
-function Sidebar({ fileTree, onSelectFile, selectedPath, emptyLabel }: SidebarProps) {
+function Sidebar({ fileTree, onSelectFile, selectedPath, emptyLabel, className }: SidebarProps) {
   const hasNodes = fileTree.length > 0;
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`${styles.sidebar} ${className ?? ''}`}>
       <div className={styles.sidebarHeader}>
         <span className={styles.sidebarTitle}>Cajas</span>
       </div>

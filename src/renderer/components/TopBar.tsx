@@ -12,9 +12,21 @@ interface TopBarProps {
   themeId: ThemeId;
   themeOptions: ThemeOption[];
   onThemeChange: (next: ThemeOption['id']) => void;
+  onToggleSidebar: () => void;
+  isSidebarOpen: boolean;
+  isMobile: boolean;
 }
 
-function TopBar({ onOpenFolder, rootPath, themeId, themeOptions, onThemeChange }: TopBarProps) {
+function TopBar({
+  onOpenFolder,
+  rootPath,
+  themeId,
+  themeOptions,
+  onThemeChange,
+  onToggleSidebar,
+  isSidebarOpen,
+  isMobile,
+}: TopBarProps) {
   return (
     <header className={styles.topBar}>
       <div className={styles.branding}>
@@ -25,6 +37,11 @@ function TopBar({ onOpenFolder, rootPath, themeId, themeOptions, onThemeChange }
         </div>
       </div>
       <div className={styles.controls}>
+        {isMobile && (
+          <button className={styles.secondaryButton} type="button" onClick={onToggleSidebar}>
+            {isSidebarOpen ? 'Ocultar árbol' : 'Ver árbol'}
+          </button>
+        )}
         <label className={styles.themePicker}>
           <span>Tema</span>
           <select value={themeId} onChange={(event) => onThemeChange(event.target.value)}>
