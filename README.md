@@ -31,6 +31,11 @@ Ahora incluye selector de tema (Dark Lunar, Rose Milk y Midnight Neko) y soporte
    npm run preview
    ```
 
+5. **Generar instaladores**: crea paquetes listos para distribución con electron-builder.
+   ```bash
+   npm run dist
+   ```
+
 ### Flujo de uso dentro de la app
 1. En la TopBar, pulsa **“Abrir carpeta”** para elegir un directorio local y selecciona tu tema favorito.
 2. Navega el árbol de la izquierda; los archivos soportados (`.md`, `.txt`, `.yaml`) muestran iconos diferenciados.
@@ -41,8 +46,9 @@ Ahora incluye selector de tema (Dark Lunar, Rose Milk y Midnight Neko) y soporte
 - `npm run dev` — inicia Electron en modo desarrollo con el renderer de Vite.
 - `npm run build` — empaqueta main, preload y renderer listos para distribución.
 - `npm run preview` — ejecuta la build resultante.
+- `npm run dist` — genera instaladores (AppImage/NSIS/DMG) a partir de la build de producción.
 
-> Nota: el empaquetado final (instaladores) puede añadirse fácilmente con electron-builder en el futuro.
+> Nota: electron-builder ya está integrado; asegúrate de tener las herramientas nativas requeridas por tu sistema para crear los instaladores.
 
 ## Estructura
 ```
