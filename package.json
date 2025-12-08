@@ -2,7 +2,7 @@
   "name": "catcrates",
   "version": "0.1.0",
   "description": "CatCrates — kawaii dark desktop viewer for Markdown black boxes.",
-  "main": "dist-electron/main/index.js",
+  "main": "out/main/index.js",
   "type": "module",
   "author": "",
   "license": "MIT",
@@ -39,8 +39,9 @@
     "productName": "CatCrates",
     "asar": true,
     "files": [
-      "dist-electron",
-      "dist"
+      "out/main",
+      "out/preload",
+      "out/renderer"
     ],
     "directories": {
       "output": "release"
