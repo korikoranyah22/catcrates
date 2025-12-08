@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { readDirectoryTree, readFileContent } from './fs.js';
+import { readDirectoryTree, readFileContent, readImageAsDataUrl } from './fs.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -67,4 +67,8 @@ ipcMain.handle('fs:readDirTree', async (_event, rootPath: string) => {
 
 ipcMain.handle('fs:readFile', async (_event, filePath: string) => {
   return readFileContent(filePath);
+});
+
+ipcMain.handle('fs:readImageDataUrl', async (_event, filePath: string) => {
+  return readImageAsDataUrl(filePath);
 });
