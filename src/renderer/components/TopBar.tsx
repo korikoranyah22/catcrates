@@ -15,6 +15,8 @@ interface TopBarProps {
   onToggleSidebar: () => void;
   isSidebarOpen: boolean;
   isMobile: boolean;
+  isMobileViewport: boolean;
+  onToggleMobileView: () => void;
 }
 
 function TopBar({
@@ -26,7 +28,11 @@ function TopBar({
   onToggleSidebar,
   isSidebarOpen,
   isMobile,
+  isMobileViewport,
+  onToggleMobileView,
 }: TopBarProps) {
+  const mobileLabel = isMobileViewport && isMobile ? 'Vista móvil (auto)' : isMobile ? 'Vista móvil: ON' : 'Vista móvil: OFF';
+
   return (
     <header className={styles.topBar}>
       <div className={styles.branding}>
@@ -52,6 +58,16 @@ function TopBar({
             ))}
           </select>
         </label>
+        <button
+          className={`${styles.secondaryButton} ${styles.mobileToggle} ${isMobile ? styles.mobileToggleActive : ''}`}
+          type="button"
+          onClick={onToggleMobileView}
+          aria-pressed={isMobile}
+          disabled={isMobileViewport}
+          title={isMobileViewport ? 'Vista móvil automática por ancho' : 'Alternar vista móvil en escritorio'}
+        >
+          {mobileLabel}
+        </button>
         <button className={styles.button} type="button" onClick={onOpenFolder}>
           Abrir carpeta
         </button>
