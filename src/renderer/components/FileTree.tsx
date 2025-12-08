@@ -5,11 +5,11 @@ import styles from './FileTree.module.css';
 
 interface FileTreeProps {
   node: FileNode;
-  onSelectFile: (path: string) => void;
+  onSelectNode: (path: string, type: FileNode['type']) => void;
   selectedPath: string | null;
 }
 
-function FileTree({ node, onSelectFile, selectedPath }: FileTreeProps) {
+function FileTree({ node, onSelectNode, selectedPath }: FileTreeProps) {
   const [expanded, setExpanded] = useState(true);
   const isDirectory = node.type === 'directory';
   const fileType = isDirectory ? null : getFileTypeFromPath(node.name);
@@ -17,9 +17,10 @@ function FileTree({ node, onSelectFile, selectedPath }: FileTreeProps) {
 
   const handleClick = () => {
     if (isDirectory) {
+      onSelectNode(node.path, 'directory');
       setExpanded((prev) => !prev);
     } else {
-      onSelectFile(node.path);
+      onSelectNode(node.path, 'file');
     }
   };
 
@@ -52,7 +53,7 @@ function FileTree({ node, onSelectFile, selectedPath }: FileTreeProps) {
       {isDirectory && expanded && node.children && node.children.length > 0 && (
         <div className={styles.children}>
           {node.children.map((child) => (
-            <FileTree key={child.path} node={child} onSelectFile={onSelectFile} selectedPath={selectedPath} />
+            <FileTree key={child.path} node={child} onSelectNode={onSelectNode} selectedPath={selectedPath} />
           ))}
         </div>
       )}

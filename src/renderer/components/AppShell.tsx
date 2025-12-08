@@ -4,15 +4,17 @@ import TopBar from './TopBar.js';
 import MarkdownViewer from './MarkdownViewer.js';
 import type { FileNode } from '../../shared/types/fileTree.js';
 import { applyTheme, themeOptions, ThemeId } from '../styles/themes.js';
-import { getFileTypeFromPath, isSupportedFile, type SupportedFileType } from '../utils/fileTypes.js';
+import { getFileTypeFromPath, isImageFile, isSupportedFile, type SupportedFileType } from '../utils/fileTypes.js';
 import styles from './AppShell.module.css';
 
-type ViewerState = 'empty' | 'idle' | 'content' | 'error' | 'info';
+type ViewerState = 'empty' | 'idle' | 'content' | 'error' | 'info' | 'gallery' | 'image';
+
+type GalleryImage = { name: string; path: string };
 
 function AppShell() {
   const [rootPath, setRootPath] = useState<string | null>(null);
   const [tree, setTree] = useState<FileNode[]>([]);
-  const [selectedFile, setSelectedFile] = useState<string | null>(null);
+  const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const [fileContent, setFileContent] = useState('');
   const [fileType, setFileType] = useState<SupportedFileType | null>(null);
   const [viewerState, setViewerState] = useState<ViewerState>('empty');
@@ -23,9 +25,12 @@ function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
   const [forceMobileView, setForceMobileView] = useState(false);
+  const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
+  const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
 
   const isMobileViewport = viewportWidth < 880;
   const isMobile = isMobileViewport || forceMobileView;
+  const isVisualMode = viewerState === 'gallery' || viewerState === 'image';
 
   useEffect(() => {
     applyTheme(themeId);
@@ -45,23 +50,65 @@ function AppShell() {
     setForceMobileView((prev) => !prev);
   }, []);
 
+  const findNodeByPath = useCallback((nodes: FileNode[], targetPath: string): FileNode | null => {
+    for (const node of nodes) {
+      if (node.path === targetPath) return node;
+      if (node.children) {
+        const found = findNodeByPath(node.children, targetPath);
+        if (found) return found;
+      }
+    }
+    return null;
+  }, []);
+
+  const collectImagesForPath = useCallback(
+    (targetPath: string) => {
+      const node = findNodeByPath(tree, targetPath);
+      if (!node || !node.children) return [] as GalleryImage[];
+      return node.children
+        .filter((child) => child.type === 'file' && isImageFile(child.path))
+        .map((child) => ({ name: child.name, path: child.path }));
+    },
+    [findNodeByPath, tree]
+  );
+
   const handleOpenFolder = useCallback(async () => {
     const folder = await window.catcrates.openFolder();
     if (!folder) return;
     setRootPath(folder);
     const treeNodes = await window.catcrates.readDirTree(folder);
     setTree(treeNodes);
-    setSelectedFile(null);
+    setSelectedPath(null);
     setFileContent('');
+    setGalleryImages([]);
+    setActiveImageIndex(null);
     setFileType(null);
     setViewerState('info');
     setMessage('Elegí un archivo .md, .txt, .yaml, .json o .py para leerlo en modo Canvas.');
   }, []);
 
-  const handleSelectFile = useCallback(
-    async (filePath: string) => {
-      setSelectedFile(filePath);
-      if (!isSupportedFile(filePath)) {
+  const handleSelectNode = useCallback(
+    async (selectedPath: string, type: FileNode['type']) => {
+      setSelectedPath(selectedPath);
+      setActiveImageIndex(null);
+
+      if (type === 'directory') {
+        setFileContent('');
+        setFileType(null);
+        const images = collectImagesForPath(selectedPath);
+        setGalleryImages(images);
+        setViewerState('gallery');
+        setMessage(
+          images.length > 0
+            ? 'Elegí una imagen para verla en tamaño completo.'
+            : 'Esta carpeta no tiene imágenes para mostrar.'
+        );
+        if (isMobile) setSidebarOpen(false);
+        return;
+      }
+
+      setGalleryImages([]);
+      if (!isSupportedFile(selectedPath)) {
         setFileContent('');
         setFileType(null);
         setViewerState('error');
@@ -70,10 +117,10 @@ function AppShell() {
         return;
       }
 
-      const detectedType = getFileTypeFromPath(filePath);
+      const detectedType = getFileTypeFromPath(selectedPath);
       if (!detectedType) return;
       try {
-        const content = await window.catcrates.readFile(filePath);
+        const content = await window.catcrates.readFile(selectedPath);
         setFileContent(content);
         setFileType(detectedType);
         setViewerState('content');
@@ -87,14 +134,56 @@ function AppShell() {
         if (isMobile) setSidebarOpen(false);
       }
     },
-    [isMobile]
+    [collectImagesForPath, isMobile]
   );
+
+  const handleSelectImage = useCallback((index: number) => {
+    setActiveImageIndex(index);
+    setViewerState('image');
+  }, []);
+
+  const handleExitImageViewer = useCallback(() => {
+    setActiveImageIndex(null);
+    setViewerState(galleryImages.length > 0 ? 'gallery' : 'info');
+  }, [galleryImages.length]);
+
+  const handleNavigateImage = useCallback(
+    (direction: 1 | -1) => {
+      setActiveImageIndex((prev) => {
+        if (prev === null) return prev;
+        const total = galleryImages.length;
+        if (total === 0) return prev;
+        return (prev + direction + total) % total;
+      });
+    },
+    [galleryImages]
+  );
+
+  useEffect(() => {
+    if (viewerState !== 'image') return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code === 'Space') {
+        event.preventDefault();
+        handleNavigateImage(1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [viewerState, handleNavigateImage]);
 
   const heading = useMemo(() => {
     if (viewerState === 'empty') return 'CatCrates';
-    if (viewerState === 'content') return selectedFile ? selectedFile.split(/[\\/]/).pop() ?? 'Archivo' : 'Archivo';
+    if (viewerState === 'image' && activeImageIndex !== null) {
+      return galleryImages[activeImageIndex]?.name ?? 'Imagen';
+    }
+    if (viewerState === 'gallery') {
+      return selectedPath ? selectedPath.split(/[\\/]/).pop() ?? 'Carpeta' : 'Carpeta';
+    }
+    if (viewerState === 'content') return selectedPath ? selectedPath.split(/[\\/]/).pop() ?? 'Archivo' : 'Archivo';
     return 'Hola, viajera estelar';
-  }, [viewerState, selectedFile]);
+  }, [viewerState, selectedPath, activeImageIndex, galleryImages]);
 
   useEffect(() => {
     if (!isResizingSidebar) return;
@@ -148,8 +237,8 @@ function AppShell() {
         >
           <Sidebar
             fileTree={tree}
-            onSelectFile={handleSelectFile}
-            selectedPath={selectedFile}
+            onSelectNode={handleSelectNode}
+            selectedPath={selectedPath}
             emptyLabel={rootPath ? 'Esta carpeta está vacía' : 'Abrí una carpeta para explorar'}
             className={isMobile ? styles.floatingSidebar : ''}
           />
@@ -166,14 +255,19 @@ function AppShell() {
             aria-orientation="vertical"
           />
         )}
-        <main className={styles.viewerArea}>
-          <div className={styles.viewerInner}>
+        <main className={`${styles.viewerArea} ${isVisualMode ? styles.viewerAreaVisual : ''}`}>
+          <div className={`${styles.viewerInner} ${isVisualMode ? styles.viewerInnerWide : ''}`}>
             <MarkdownViewer
               state={viewerState}
               title={heading}
               message={message}
               content={fileContent}
               fileType={fileType}
+              galleryImages={galleryImages}
+              activeImageIndex={activeImageIndex}
+              onSelectImage={handleSelectImage}
+              onNavigateImage={handleNavigateImage}
+              onExitImageViewer={handleExitImageViewer}
             />
           </div>
         </main>

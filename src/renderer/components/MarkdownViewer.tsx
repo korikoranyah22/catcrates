@@ -9,14 +9,99 @@ import type { SupportedFileType } from '../utils/fileTypes.js';
 import styles from './MarkdownViewer.module.css';
 
 interface MarkdownViewerProps {
-  state: 'empty' | 'idle' | 'content' | 'error' | 'info';
+  state: 'empty' | 'idle' | 'content' | 'error' | 'info' | 'gallery' | 'image';
   title: string;
   message: string;
   content: string;
   fileType: SupportedFileType | null;
+  galleryImages?: { name: string; path: string }[];
+  activeImageIndex?: number | null;
+  onSelectImage?: (index: number) => void;
+  onNavigateImage?: (direction: 1 | -1) => void;
+  onExitImageViewer?: () => void;
 }
 
-function MarkdownViewer({ state, title, message, content, fileType }: MarkdownViewerProps) {
+function MarkdownViewer({
+  state,
+  title,
+  message,
+  content,
+  fileType,
+  galleryImages = [],
+  activeImageIndex = null,
+  onSelectImage,
+  onNavigateImage,
+  onExitImageViewer,
+}: MarkdownViewerProps) {
+  const toFileUrl = (filePath: string) => {
+    const normalizedPath = filePath.replace(/\\/g, '/');
+    const prefix = normalizedPath.startsWith('/') ? 'file://' : 'file:///';
+    return `${prefix}${encodeURI(normalizedPath)}`;
+  };
+
+  if (state === 'gallery') {
+    return (
+      <div className={styles.galleryContainer}>
+        <div className={styles.galleryHeader}>
+          <h1>{title}</h1>
+          <p>{message}</p>
+        </div>
+        {galleryImages.length > 0 ? (
+          <div className={styles.galleryGrid}>
+            {galleryImages.map((image, index) => (
+              <button
+                key={image.path}
+                type="button"
+                className={styles.thumbnailCard}
+                onClick={() => onSelectImage?.(index)}
+              >
+                <div className={styles.thumbnailFrame}>
+                  <img src={toFileUrl(image.path)} alt={image.name} />
+                </div>
+                <span className={styles.imageName}>{image.name}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className={styles.emptyGalleryNote}>{message}</div>
+        )}
+      </div>
+    );
+  }
+
+  if (state === 'image' && activeImageIndex !== null && galleryImages[activeImageIndex]) {
+    const currentImage = galleryImages[activeImageIndex];
+    return (
+      <div className={styles.imageViewer}>
+        <img className={styles.fullImage} src={toFileUrl(currentImage.path)} alt={currentImage.name} />
+        <button
+          type="button"
+          className={`${styles.imageControl} ${styles.closeButton}`}
+          onClick={onExitImageViewer}
+          aria-label="Cerrar visor de imágenes"
+        >
+          ✕
+        </button>
+        <button
+          type="button"
+          className={`${styles.imageControl} ${styles.navButton} ${styles.navPrev}`}
+          onClick={() => onNavigateImage?.(-1)}
+          aria-label="Imagen anterior"
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          className={`${styles.imageControl} ${styles.navButton} ${styles.navNext}`}
+          onClick={() => onNavigateImage?.(1)}
+          aria-label="Imagen siguiente"
+        >
+          →
+        </button>
+      </div>
+    );
+  }
+
   if (state !== 'content') {
     return (
       <div className={styles.empty}>

@@ -187,3 +187,144 @@
   overflow-x: auto;
   padding: 8px 0;
 }
+
+.galleryContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.galleryHeader h1 {
+  margin: 0 0 4px;
+  color: var(--text-primary);
+}
+
+.galleryHeader p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.thumbnailCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-1);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: left;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.thumbnailCard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+}
+
+.thumbnailFrame {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-0);
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumbnailFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imageName {
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+
+.emptyGalleryNote {
+  border: 1px dashed var(--border-subtle);
+  border-radius: 12px;
+  padding: 20px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.imageViewer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.04), transparent 35%), var(--surface-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.fullImage {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+}
+
+.imageControl {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.55);
+  color: #f7fbff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 10px 12px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.imageViewer:hover .imageControl {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.imageControl:hover {
+  transform: scale(1.03);
+}
+
+.closeButton {
+  top: 12px;
+  right: 12px;
+  background: rgba(0, 0, 0, 0.68);
+}
+
+.navButton {
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+}
+
+.navPrev {
+  left: 16px;
+}
+
+.navNext {
+  right: 16px;
+}
