@@ -1,25 +1,28 @@
-import { join } from 'path';
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite';
 import react from '@vitejs/plugin-react';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin()],
     build: {
-      lib: {
-        entry: join(__dirname, 'src', 'main', 'main.ts'),
-        fileName: 'index',
-        formats: ['cjs'],
+      rollupOptions: {
+        input: {
+          index: resolve(__dirname, 'src/main/main.ts'),
+        },
       },
     },
   },
   preload: {
     plugins: [externalizeDepsPlugin()],
     build: {
-      lib: {
-        entry: join(__dirname, 'src', 'main', 'preload.ts'),
-        fileName: 'preload',
-        formats: ['cjs'],
+      rollupOptions: {
+        input: {
+          preload: resolve(__dirname, 'src/main/preload.ts'),
+        },
       },
     },
   },
