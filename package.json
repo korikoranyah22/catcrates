@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "preview": "electron-vite preview"
+    "preview": "electron-vite preview",
+    "dist": "npm run build && electron-builder"
   },
   "dependencies": {
     "katex": "^0.16.11",
@@ -27,9 +28,33 @@
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "electron": "^32.1.0",
+    "electron-builder": "^25.1.8",
     "electron-vite": "^2.3.0",
     "highlight.js": "^11.10.0",
     "typescript": "^5.6.3",
     "vite": "^5.4.8"
+  },
+  "build": {
+    "appId": "com.catcrates.app",
+    "productName": "CatCrates",
+    "asar": true,
+    "files": [
+      "dist-electron",
+      "dist"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility"
+    }
   }
 }
