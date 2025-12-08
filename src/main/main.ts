@@ -25,6 +25,8 @@ function createWindow() {
     },
   });
 
+  mainWindow.setMenuBarVisibility(false);
+
   if (process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL']);
   } else {
