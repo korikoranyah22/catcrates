@@ -3,6 +3,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
+import type React from 'react';
 import 'katex/dist/katex.min.css';
 import 'highlight.js/styles/github-dark-dimmed.css';
 import type { SupportedFileType } from '../utils/fileTypes.js';
@@ -19,6 +20,7 @@ interface MarkdownViewerProps {
   onSelectImage?: (index: number) => void;
   onNavigateImage?: (direction: 1 | -1) => void;
   onExitImageViewer?: () => void;
+  onLogMessage?: (message: string) => void;
 }
 
 function MarkdownViewer({
@@ -32,6 +34,7 @@ function MarkdownViewer({
   onSelectImage,
   onNavigateImage,
   onExitImageViewer,
+  onLogMessage,
 }: MarkdownViewerProps) {
   const toFileUrl = (filePath: string) => {
     if (filePath.startsWith('file://')) return filePath;
@@ -40,6 +43,25 @@ function MarkdownViewer({
     const hasLeadingSlash = normalizedPath.startsWith('/') || normalizedPath.startsWith('//');
     const absolutePath = hasLeadingSlash ? normalizedPath : `/${normalizedPath}`;
     return new URL(`file://${absolutePath}`).href;
+  };
+
+  const handleImageLoad = (
+    image: { name: string; path: string },
+    event: React.SyntheticEvent<HTMLImageElement, Event>
+  ) => {
+    const resolvedSrc = event.currentTarget.src;
+    onLogMessage?.(`✅ Imagen cargada: "${image.name}" desde ${resolvedSrc}. Ruta original: ${image.path}`);
+  };
+
+  const handleImageError = (
+    image: { name: string; path: string },
+    event: React.SyntheticEvent<HTMLImageElement, Event>
+  ) => {
+    const resolvedSrc = event.currentTarget.src;
+    const detail = (event.nativeEvent as ErrorEvent).message || 'Error desconocido al cargar la imagen.';
+    onLogMessage?.(
+      `❌ No se pudo cargar "${image.name}" (${image.path}). URL resuelta: ${resolvedSrc}. Detalle: ${detail}`
+    );
   };
 
   if (state === 'gallery') {
@@ -59,7 +81,12 @@ function MarkdownViewer({
                 onClick={() => onSelectImage?.(index)}
               >
                 <div className={styles.thumbnailFrame}>
-                  <img src={toFileUrl(image.path)} alt={image.name} />
+                  <img
+                    src={toFileUrl(image.path)}
+                    alt={image.name}
+                    onLoad={(event) => handleImageLoad(image, event)}
+                    onError={(event) => handleImageError(image, event)}
+                  />
                 </div>
                 <span className={styles.imageName}>{image.name}</span>
               </button>
@@ -77,7 +104,13 @@ function MarkdownViewer({
     return (
       <div className={styles.imageViewerWrapper}>
         <div className={styles.imageViewer}>
-          <img className={styles.fullImage} src={toFileUrl(currentImage.path)} alt={currentImage.name} />
+          <img
+            className={styles.fullImage}
+            src={toFileUrl(currentImage.path)}
+            alt={currentImage.name}
+            onLoad={(event) => handleImageLoad(currentImage, event)}
+            onError={(event) => handleImageError(currentImage, event)}
+          />
           <button
             type="button"
             className={`${styles.imageControl} ${styles.closeButton}`}
