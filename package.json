@@ -1,0 +1,35 @@
+{
+  "name": "catcrates",
+  "version": "0.1.0",
+  "description": "CatCrates — kawaii dark desktop viewer for Markdown black boxes.",
+  "main": "dist/main/index.js",
+  "type": "module",
+  "author": "",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview"
+  },
+  "dependencies": {
+    "katex": "^0.16.11",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^9.0.1",
+    "rehype-highlight": "^7.0.1",
+    "rehype-katex": "^7.0.0",
+    "remark-gfm": "^4.0.0",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.3",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^32.1.0",
+    "electron-vite": "^2.3.0",
+    "highlight.js": "^11.10.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.8"
+  }
+}

@@ -1,0 +1,32 @@
+import type { FileNode } from '../../shared/types/fileTree.js';
+import FileTree from './FileTree.js';
+import styles from './Sidebar.module.css';
+
+interface SidebarProps {
+  fileTree: FileNode[];
+  onSelectFile: (path: string) => void;
+  selectedPath: string | null;
+  emptyLabel?: string;
+}
+
+function Sidebar({ fileTree, onSelectFile, selectedPath, emptyLabel }: SidebarProps) {
+  const hasNodes = fileTree.length > 0;
+  return (
+    <aside className={styles.sidebar}>
+      <div className={styles.sidebarHeader}>
+        <span className={styles.sidebarTitle}>Cajas</span>
+      </div>
+      <div className={styles.treeContainer}>
+        {hasNodes ? (
+          fileTree.map((node) => (
+            <FileTree key={node.path} node={node} onSelectFile={onSelectFile} selectedPath={selectedPath} />
+          ))
+        ) : (
+          <div className={styles.empty}>{emptyLabel || 'Sin archivos'}</div>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+export default Sidebar;

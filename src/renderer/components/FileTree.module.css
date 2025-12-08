@@ -1,0 +1,41 @@
+.node {
+  display: flex;
+  flex-direction: column;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.entry:hover {
+  background: var(--surface-2);
+}
+
+.selected {
+  background: var(--accent-ghost);
+  color: var(--accent-1);
+}
+
+.icon {
+  width: 18px;
+}
+
+.name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.children {
+  padding-left: 12px;
+  border-left: 1px solid var(--border-subtle);
+  margin-left: 10px;
+}
