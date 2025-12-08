@@ -17,7 +17,7 @@ function createWindow() {
     title: 'CatCrates',
     backgroundColor: '#0f1117',
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(__dirname, '../preload/preload.mjs'),
       contextIsolation: true,
       sandbox: false,
       nodeIntegration: false,
