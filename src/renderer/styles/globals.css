@@ -1,0 +1,45 @@
+:root {
+  --surface-0: #0f1117;
+  --surface-1: #121623;
+  --surface-2: #171b2c;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --accent-1: #9be0ff;
+  --accent-2: #b88bff;
+  --accent-ghost: rgba(155, 224, 255, 0.08);
+  --text-primary: #e8edf8;
+  --text-bright: #f7fbff;
+  --text-muted: #9aa6c0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--surface-0);
+  color: var(--text-primary);
+}
+
+button {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-ghost);
+}
