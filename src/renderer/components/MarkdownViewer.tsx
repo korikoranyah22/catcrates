@@ -35,8 +35,8 @@ function MarkdownViewer({
 }: MarkdownViewerProps) {
   const toFileUrl = (filePath: string) => {
     const normalizedPath = filePath.replace(/\\/g, '/');
-    const prefix = normalizedPath.startsWith('/') ? 'file://' : 'file:///';
-    return `${prefix}${encodeURI(normalizedPath)}`;
+    const absolutePath = normalizedPath.startsWith('/') ? normalizedPath : `/${normalizedPath}`;
+    return `file://${encodeURI(absolutePath)}`;
   };
 
   if (state === 'gallery') {
@@ -72,32 +72,35 @@ function MarkdownViewer({
   if (state === 'image' && activeImageIndex !== null && galleryImages[activeImageIndex]) {
     const currentImage = galleryImages[activeImageIndex];
     return (
-      <div className={styles.imageViewer}>
-        <img className={styles.fullImage} src={toFileUrl(currentImage.path)} alt={currentImage.name} />
-        <button
-          type="button"
-          className={`${styles.imageControl} ${styles.closeButton}`}
-          onClick={onExitImageViewer}
-          aria-label="Cerrar visor de imágenes"
-        >
-          ✕
-        </button>
-        <button
-          type="button"
-          className={`${styles.imageControl} ${styles.navButton} ${styles.navPrev}`}
-          onClick={() => onNavigateImage?.(-1)}
-          aria-label="Imagen anterior"
-        >
-          ←
-        </button>
-        <button
-          type="button"
-          className={`${styles.imageControl} ${styles.navButton} ${styles.navNext}`}
-          onClick={() => onNavigateImage?.(1)}
-          aria-label="Imagen siguiente"
-        >
-          →
-        </button>
+      <div className={styles.imageViewerWrapper}>
+        <div className={styles.imageViewer}>
+          <img className={styles.fullImage} src={toFileUrl(currentImage.path)} alt={currentImage.name} />
+          <button
+            type="button"
+            className={`${styles.imageControl} ${styles.closeButton}`}
+            onClick={onExitImageViewer}
+            aria-label="Cerrar visor de imágenes"
+          >
+            ✕
+          </button>
+          <button
+            type="button"
+            className={`${styles.imageControl} ${styles.navButton} ${styles.navPrev}`}
+            onClick={() => onNavigateImage?.(-1)}
+            aria-label="Imagen anterior"
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            className={`${styles.imageControl} ${styles.navButton} ${styles.navNext}`}
+            onClick={() => onNavigateImage?.(1)}
+            aria-label="Imagen siguiente"
+          >
+            →
+          </button>
+        </div>
+        <p className={styles.imageCaption}>{currentImage.name}</p>
       </div>
     );
   }
